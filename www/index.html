@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preventive Motorcycle Maintenance</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK - ADDED THIS LINE -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <!-- Add this line to your HTML head section -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-motorcycle"></i>
+                <h1>Preventive Motorcycle Maintenance</h1>
+            </div>
+            <p class="subtitle">An Expert System for Keeping Your Bike in Optimal Condition</p>
+        </header>
+
+        <main>
+            <div class="content-wrapper">
+                <!-- Left Panel: Input Section -->
+                <section class="input-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-tools"></i> Bike Information</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bike-type"><i class="fas fa-biking"></i> Motorcycle Type</label>
+                        <select id="bike-type">
+                            <option value="">Select your motorcycle type</option>
+                            <option value="sport">Sport Bike</option>
+                            <option value="cruiser">Cruiser</option>
+                            <option value="touring">Touring</option>
+                            <option value="dirt">Dirt Bike</option>
+                            <option value="scooter">Scooter</option>
+                            <option value="standard">Standard</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mileage"><i class="fas fa-tachometer-alt"></i> Current Mileage</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="mileage" placeholder="Enter mileage">
+                            <span class="unit">miles</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="last-service"><i class="far fa-calendar-alt"></i> Last Major Service</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="last-service" placeholder="Enter mileage">
+                            <span class="unit">miles ago</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-clipboard-check"></i> Maintenance Concerns</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox">
+                                <input type="checkbox" id="concern-oil" value="oil">
+                                <span class="checkmark"></span>
+                                Oil change needed
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" id="concern-tire" value="tire">
+                                <span class="checkmark"></span>
+                                Tire wear/ pressure
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" id="concern-chain" value="chain">
+                                <span class="checkmark"></span>
+                                Chain maintenance
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" id="concern-brake" value="brake">
+                                <span class="checkmark"></span>
+                                Brake issues
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" id="concern-battery" value="battery">
+                                <span class="checkmark"></span>
+                                Battery problems
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" id="concern-engine" value="engine">
+                                <span class="checkmark"></span>
+                                Engine performance
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="riding-style"><i class="fas fa-road"></i> Primary Riding Style</label>
+                        <select id="riding-style">
+                            <option value="">Select your riding style</option>
+                            <option value="commuting">Daily Commuting</option>
+                            <option value="leisure">Weekend Leisure</option>
+                            <option value="long-distance">Long Distance</option>
+                            <option value="off-road">Off-Road</option>
+                            <option value="racing">Performance/Racing</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="storage"><i class="fas fa-garage"></i> Storage Conditions</label>
+                        <select id="storage">
+                            <option value="">Select storage type</option>
+                            <option value="garage">Indoor Garage</option>
+                            <option value="covered">Covered Outdoor</option>
+                            <option value="uncovered">Uncovered Outdoor</option>
+                        </select>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="analyze-btn" class="btn-primary">
+                            <i class="fas fa-search"></i> Analyze Maintenance Needs
+                        </button>
+                        <button id="reset-btn" class="btn-secondary">
+                            <i class="fas fa-redo"></i> Reset Form
+                        </button>
+                    </div>
+                </section>
+                
+                <!-- Right Panel: Results Section -->
+                <section class="results-panel">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-clipboard-list"></i> Maintenance Recommendations</h2>
+                        <div class="priority-filter">
+                            <span>Filter by:</span>
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="high">High Priority</button>
+                            <button class="filter-btn" data-filter="medium">Medium Priority</button>
+                            <button class="filter-btn" data-filter="low">Low Priority</button>
+                        </div>
+                    </div>
+                    
+                    <div class="results-container">
+                        <div class="welcome-message" id="welcome-message">
+                            <div class="welcome-icon">
+                                <i class="fas fa-motorcycle"></i>
+                            </div>
+                            <h3>Welcome to Preventive Motorcycle Maintenance</h3>
+                            <p>Fill out the form on the left with information about your motorcycle to get personalized maintenance recommendations.</p>
+                            <p>Our expert system will analyze your bike's details and provide you with a tailored maintenance plan to keep your motorcycle running safely and efficiently.</p>
+                            <div class="tip">
+                                <i class="fas fa-lightbulb"></i>
+                                <strong>Tip:</strong> Regular maintenance can extend your motorcycle's life by up to 50%
+                            </div>
+                        </div>
+                        
+                        <div class="results-content" id="results-content" style="display: none;">
+                            <div class="summary-card">
+                                <h3><i class="fas fa-chart-line"></i> Analysis Summary</h3>
+                                <div class="summary-content">
+                                    <div class="summary-item">
+                                        <span class="summary-label">Motorcycle Type:</span>
+                                        <span class="summary-value" id="summary-type">-</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="summary-label">Mileage:</span>
+                                        <span class="summary-value" id="summary-mileage">-</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="summary-label">Priority Items:</span>
+                                        <span class="summary-value priority-high" id="summary-priority">0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="summary-label">Next Service Due:</span>
+                                        <span class="summary-value" id="summary-next-service">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="recommendations-container">
+                                <h3><i class="fas fa-tasks"></i> Recommended Maintenance</h3>
+                                <div class="recommendations-list" id="recommendations-list">
+                                    <!-- Recommendations will be dynamically inserted here -->
+                                </div>
+                            </div>
+                            
+                            <div class="maintenance-schedule">
+                                <h3><i class="fas fa-calendar-check"></i> Suggested Maintenance Schedule</h3>
+                                <div class="schedule-container">
+                                    <div class="schedule-item">
+                                        <h4>Every 500-1,000 miles</h4>
+                                        <ul>
+                                            <li>Check tire pressure and tread</li>
+                                            <li>Check chain tension and lubrication</li>
+                                            <li>Check brake pads and fluid levels</li>
+                                        </ul>
+                                    </div>
+                                    <div class="schedule-item">
+                                        <h4>Every 3,000-5,000 miles</h4>
+                                        <ul>
+                                            <li>Change engine oil and filter</li>
+                                            <li>Check and adjust clutch</li>
+                                            <li>Inspect spark plugs</li>
+                                        </ul>
+                                    </div>
+                                    <div class="schedule-item">
+                                        <h4>Every 8,000-12,000 miles</h4>
+                                        <ul>
+                                            <li>Replace air filter</li>
+                                            <li>Change coolant (liquid-cooled engines)</li>
+                                            <li>Check valve clearances</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Preventive Motorcycle Maintenance Expert System &copy; <span id="current-year"></span> | Regular maintenance ensures safety and optimal performance</p>
+            <p class="disclaimer">Note: This is an expert system for guidance only. Always consult your motorcycle's manual and a qualified mechanic for maintenance advice.</p>
+        </footer>
+    </div>
+
+    <script src="js/index.js"></script>
+    
+    <!-- Firebase Initialization - ADDED THIS SCRIPT -->
+    <script>
+        // Firebase configuration for your project
+        const firebaseConfig = {
+            apiKey: "AIzaSyCRuucs9vHcYAZGzZyF5exDX6ySCVcLUbM",
+            authDomain: "vehicle-b4068.firebaseapp.com",
+            projectId: "vehicle-b4068",
+            storageBucket: "vehicle-b4068.firebasestorage.app",
+            messagingSenderId: "498633293522",
+            appId: "1:498633293522:android:8366a247af3ea446d0f70b"
+        };
+
+        // Initialize Firebase
+        try {
+            const app = firebase.initializeApp(firebaseConfig);
+            console.log('Firebase initialized successfully');
+        } catch (error) {
+            console.error('Firebase initialization error:', error);
+        }
+    </script>
+</body>
+</html>
